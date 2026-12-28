@@ -151,14 +151,13 @@ function getDistinctFallbackStyle(value = '', kind = 'timing') {
 }
 
 const PAYMENT_TYPES = [
-  '계약금',
-  '중도금',
-  '잔금',
-  '예약금',
-  '가계약금',
-  '식대·대관',
-  '스드메',
+  '대관',
+  '식장 디렉팅'
+  '식대',
+  '스드메(희윤ㅊ도형)',
+  '예물',
   '부대비용',
+  '신혼여행',
   '기타',
 ];
 
