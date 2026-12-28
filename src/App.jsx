@@ -63,71 +63,68 @@ function hashText(str = '') {
   }
   return hash;
 }
-
 // 시기/카테고리별 서로 다른 색상을 위한 헬퍼 (고정 맵에 없을 때 사용)
 function getDistinctFallbackStyle(value = '', kind = 'timing') {
   const key = String(value || '').trim();
+  const DEFAULT_STYLE = {
+    bg: 'hsl(210, 20%, 92%)',
+    fg: 'hsl(215, 22%, 25%)',
+    border: 'hsl(210, 18%, 74%)',
+  };
 
-  // 1) 시기(timing): 월/순서 기준으로 색을 듬성듬성 고정 배정 (블루 몰림 방지)
+  const toStyleObj = (entry) => {
+    const safe = entry && entry.bg && entry.fg && entry.border ? entry : DEFAULT_STYLE;
+    return {
+      backgroundColor: safe.bg,
+      color: safe.fg,
+      borderColor: safe.border,
+    };
+  };
+
   if (kind === 'timing') {
     const timingByMonth = {
-      12: { bg: 'hsl(220, 82%, 89%)', fg: 'hsl(222, 72%, 26%)', border: 'hsl(220, 65%, 70%)' }, // 네이비/블루
-      1:  { bg: 'hsl(272, 82%, 90%)', fg: 'hsl(274, 68%, 27%)', border: 'hsl(272, 64%, 72%)' }, // 보라
-      2:  { bg: 'hsl(168, 74%, 87%)', fg: 'hsl(170, 78%, 21%)', border: 'hsl(168, 60%, 62%)' }, // 청록
-      3:  { bg: 'hsl(36, 94%, 87%)',  fg: 'hsl(28, 86%, 23%)',  border: 'hsl(34, 78%, 64%)' },  // 주황
-      4:  { bg: 'hsl(334, 86%, 89%)', fg: 'hsl(336, 76%, 26%)', border: 'hsl(334, 72%, 70%)' }, // 로즈핑크
-      5:  { bg: 'hsl(142, 66%, 86%)', fg: 'hsl(144, 72%, 21%)', border: 'hsl(142, 54%, 60%)' }, // 그린
-      6:  { bg: 'hsl(204, 88%, 89%)', fg: 'hsl(208, 78%, 25%)', border: 'hsl(204, 72%, 68%)' }, // 하늘
-      7:  { bg: 'hsl(24, 92%, 88%)',  fg: 'hsl(20, 84%, 24%)',  border: 'hsl(22, 76%, 66%)' },  // 코랄오렌지
-      8:  { bg: 'hsl(296, 76%, 89%)', fg: 'hsl(298, 64%, 26%)', border: 'hsl(296, 60%, 71%)' }, // 퍼플
-      9:  { bg: 'hsl(52, 94%, 85%)',  fg: 'hsl(44, 86%, 21%)',  border: 'hsl(50, 78%, 60%)' },  // 머스타드
-      10: { bg: 'hsl(186, 80%, 87%)', fg: 'hsl(190, 80%, 22%)', border: 'hsl(186, 64%, 63%)' }, // 시안
-      11: { bg: 'hsl(352, 86%, 89%)', fg: 'hsl(354, 76%, 26%)', border: 'hsl(352, 72%, 70%)' }, // 크림슨
+      12: { bg: 'hsl(220, 82%, 89%)', fg: 'hsl(222, 72%, 26%)', border: 'hsl(220, 65%, 70%)' },
+      1:  { bg: 'hsl(272, 82%, 90%)', fg: 'hsl(274, 68%, 27%)', border: 'hsl(272, 64%, 72%)' },
+      2:  { bg: 'hsl(168, 74%, 87%)', fg: 'hsl(170, 78%, 21%)', border: 'hsl(168, 60%, 62%)' },
+      3:  { bg: 'hsl(36, 94%, 87%)',  fg: 'hsl(28, 86%, 23%)',  border: 'hsl(34, 78%, 64%)' },
+      4:  { bg: 'hsl(334, 86%, 89%)', fg: 'hsl(336, 76%, 26%)', border: 'hsl(334, 72%, 70%)' },
+      5:  { bg: 'hsl(142, 66%, 86%)', fg: 'hsl(144, 72%, 21%)', border: 'hsl(142, 54%, 60%)' },
+      6:  { bg: 'hsl(204, 88%, 89%)', fg: 'hsl(208, 78%, 25%)', border: 'hsl(204, 72%, 68%)' },
+      7:  { bg: 'hsl(24, 92%, 88%)',  fg: 'hsl(20, 84%, 24%)',  border: 'hsl(22, 76%, 66%)' },
+      8:  { bg: 'hsl(296, 76%, 89%)', fg: 'hsl(298, 64%, 26%)', border: 'hsl(296, 60%, 71%)' },
+      9:  { bg: 'hsl(52, 94%, 85%)',  fg: 'hsl(44, 86%, 21%)',  border: 'hsl(50, 78%, 60%)' },
+      10: { bg: 'hsl(186, 80%, 87%)', fg: 'hsl(190, 80%, 22%)', border: 'hsl(186, 64%, 63%)' },
+      11: { bg: 'hsl(352, 86%, 89%)', fg: 'hsl(354, 76%, 26%)', border: 'hsl(352, 72%, 70%)' },
     };
 
     if (key === '사전 완료') {
-      const p = { bg: 'hsl(210, 18%, 90%)', fg: 'hsl(215, 16%, 30%)', border: 'hsl(210, 14%, 72%)' };
-      return { backgroundColor: p.bg, color: p.fg, borderColor: p.border };
+      return toStyleObj({ bg: 'hsl(210, 18%, 90%)', fg: 'hsl(215, 16%, 30%)', border: 'hsl(210, 14%, 72%)' });
     }
 
     const m = key.match(/(\d{1,2})\s*월/);
     if (m) {
       const month = parseInt(m[1], 10);
-      if (timingByMonth[month]) {
-        const p = timingByMonth[month];
-        return { backgroundColor: p.bg, color: p.fg, borderColor: p.border };
-      }
+      if (timingByMonth[month]) return toStyleObj(timingByMonth[month]);
     }
 
-    // 월 표기가 없는 커스텀 시기는 해시로 분산
-    const timingFallback = [
-      { bg: 'hsl(220, 82%, 89%)', fg: 'hsl(222, 72%, 26%)', border: 'hsl(220, 65%, 70%)' },
-      { bg: 'hsl(272, 82%, 90%)', fg: 'hsl(274, 68%, 27%)', border: 'hsl(272, 64%, 72%)' },
-      { bg: 'hsl(168, 74%, 87%)', fg: 'hsl(170, 78%, 21%)', border: 'hsl(168, 60%, 62%)' },
-      { bg: 'hsl(36, 94%, 87%)',  fg: 'hsl(28, 86%, 23%)',  border: 'hsl(34, 78%, 64%)' },
-      { bg: 'hsl(334, 86%, 89%)', fg: 'hsl(336, 76%, 26%)', border: 'hsl(334, 72%, 70%)' },
-      { bg: 'hsl(142, 66%, 86%)', fg: 'hsl(144, 72%, 21%)', border: 'hsl(142, 54%, 60%)' },
-    ];
-    const p = timingFallback[hashText(`timing:${key}`) % timingFallback.length];
-    return { backgroundColor: p.bg, color: p.fg, borderColor: p.border };
+    const timingFallback = Object.values(timingByMonth);
+    const rawHash = typeof hashText === 'function' ? hashText(`timing:${key}`) : 0;
+    const idx = Math.abs(Number(rawHash) || 0) % timingFallback.length;
+    return toStyleObj(timingFallback[idx]);
   }
 
-  // 2) 카테고리(category): 고정 맵 + 넓은 색조 팔레트(해시 충돌 줄이기 위해 32비트 믹싱)
   const pinnedCategory = {
-    '기본 준비':                  { bg: 'hsl(214, 90%, 88%)', fg: 'hsl(216, 82%, 24%)', border: 'hsl(214, 74%, 66%)' }, // 파랑
-    '예물':                       { bg: 'hsl(26, 94%, 87%)',  fg: 'hsl(22, 86%, 23%)',  border: 'hsl(24, 78%, 64%)' },  // 주황
-    '신부/신랑 의상 및 스타일링': { bg: 'hsl(274, 86%, 89%)', fg: 'hsl(276, 72%, 26%)', border: 'hsl(274, 68%, 70%)' }, // 보라
-    '가족 의상 및 스타일링':        { bg: 'hsl(188, 84%, 86%)', fg: 'hsl(192, 84%, 21%)', border: 'hsl(188, 68%, 62%)' }, // 청록
-    '신혼여행':                   { bg: 'hsl(48, 95%, 85%)',  fg: 'hsl(40, 88%, 21%)',  border: 'hsl(46, 80%, 60%)' },  // 노랑/골드
-    '촬영·스냅·영상':             { bg: 'hsl(346, 88%, 88%)', fg: 'hsl(348, 78%, 25%)', border: 'hsl(346, 72%, 68%)' }, // 분홍/크림슨
-    '본식 기획·진행':             { bg: 'hsl(196, 88%, 86%)', fg: 'hsl(200, 82%, 22%)', border: 'hsl(196, 72%, 62%)' }, // 하늘
-    '하객/청첩장/교통':           { bg: 'hsl(152, 74%, 85%)', fg: 'hsl(154, 80%, 20%)', border: 'hsl(152, 60%, 58%)' }, // 에메랄드
+    '기본 준비':                  { bg: 'hsl(214, 90%, 88%)', fg: 'hsl(216, 82%, 24%)', border: 'hsl(214, 74%, 66%)' },
+    '예물':                       { bg: 'hsl(26, 94%, 87%)',  fg: 'hsl(22, 86%, 23%)',  border: 'hsl(24, 78%, 64%)' },
+    '신부/신랑 의상 및 스타일링': { bg: 'hsl(274, 86%, 89%)', fg: 'hsl(276, 72%, 26%)', border: 'hsl(274, 68%, 70%)' },
+    '가족 의상 및 스타일링':        { bg: 'hsl(188, 84%, 86%)', fg: 'hsl(192, 84%, 21%)', border: 'hsl(188, 68%, 62%)' },
+    '신혼여행':                   { bg: 'hsl(48, 95%, 85%)',  fg: 'hsl(40, 88%, 21%)',  border: 'hsl(46, 80%, 60%)' },
+    '촬영·스냅·영상':             { bg: 'hsl(346, 88%, 88%)', fg: 'hsl(348, 78%, 25%)', border: 'hsl(346, 72%, 68%)' },
+    '본식 기획·진행':             { bg: 'hsl(196, 88%, 86%)', fg: 'hsl(200, 82%, 22%)', border: 'hsl(196, 72%, 62%)' },
+    '하객/청첩장/교통':           { bg: 'hsl(152, 74%, 85%)', fg: 'hsl(154, 80%, 20%)', border: 'hsl(152, 60%, 58%)' },
   };
 
-  if (pinnedCategory[key]) {
-    const p = pinnedCategory[key];
-    return { backgroundColor: p.bg, color: p.fg, borderColor: p.border };
-  }
+  if (pinnedCategory[key]) return toStyleObj(pinnedCategory[key]);
 
   const categoryPalette = [
     { bg: 'hsl(214, 90%, 88%)', fg: 'hsl(216, 82%, 24%)', border: 'hsl(214, 74%, 66%)' },
@@ -144,12 +141,13 @@ function getDistinctFallbackStyle(value = '', kind = 'timing') {
     { bg: 'hsl(88, 74%, 85%)',  fg: 'hsl(90, 70%, 20%)',  border: 'hsl(88, 58%, 59%)' },
   ];
 
-  let h = hashText(`category:${key}`);
+  let h = typeof hashText === 'function' ? hashText(`category:${key}`) : 0;
+  h = (Number(h) >>> 0);
   h ^= h >>> 16;
   h = Math.imul(h, 0x7feb352d) >>> 0;
   h ^= h >>> 15;
-  const p = categoryPalette[h % categoryPalette.length];
-  return { backgroundColor: p.bg, color: p.fg, borderColor: p.border };
+  const idx = (h >>> 0) % categoryPalette.length;
+  return toStyleObj(categoryPalette[idx]);
 }
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
