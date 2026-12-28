@@ -865,7 +865,43 @@ export default function App() {
                   <tr key={p.id}>
                     <td className="py-2.5 px-4"><button type="button" onClick={() => handleTogglePayment(p.id)} className="text-emerald-600">{p.paid ? <CheckSquare className="w-5 h-5" /> : <Square className="w-5 h-5 text-stone-400" />}</button></td>
                     <td className="py-2.5 px-4">{isEditing ? <input type="date" value={editingPaymentDraft.date} onChange={(e) => setEditingPaymentDraft({ ...editingPaymentDraft, date: e.target.value })} className="border rounded px-2 py-1 text-xs" /> : p.date}</td>
-                    <td className="py-2.5 px-4">{p.type}</td>
+                    <td className="py-2.5 px-4">
+  {isEditing ? (
+    <div className="flex flex-col gap-1">
+      <select
+        value={PAYMENT_TYPES.includes(editingPaymentDraft.type) ? editingPaymentDraft.type : '__CUSTOM__'}
+        onChange={(e) => {
+          const val = e.target.value;
+          setEditingPaymentDraft({
+            ...editingPaymentDraft,
+            type: val === '__CUSTOM__' ? '' : val,
+          });
+        }}
+        className="border rounded px-2 py-1 text-xs bg-white"
+      >
+        {PAYMENT_TYPES.map((t) => (
+          <option key={t} value={t}>
+            {t}
+          </option>
+        ))}
+        <option value="__CUSTOM__">직접 입력</option>
+      </select>
+      {!PAYMENT_TYPES.includes(editingPaymentDraft.type) && (
+        <input
+          type="text"
+          value={editingPaymentDraft.type}
+          onChange={(e) =>
+            setEditingPaymentDraft({ ...editingPaymentDraft, type: e.target.value })
+          }
+          placeholder="직접 입력"
+          className="border rounded px-2 py-1 text-xs bg-white w-28"
+        />
+      )}
+    </div>
+  ) : (
+    p.type
+  )}
+</td>
                     <td className="py-2.5 px-4">{isEditing ? <input value={editingPaymentDraft.vendor} onChange={(e) => setEditingPaymentDraft({ ...editingPaymentDraft, vendor: e.target.value })} className="border rounded px-2 py-1 text-xs" /> : p.vendor}</td>
                     <td className="py-2.5 px-4"><select value={p.method || '계좌이체'} onChange={(e) => handleUpdatePaymentField(p.id, 'method', e.target.value)} className="border rounded px-2 py-1 text-xs bg-white"><option value="계좌이체">계좌이체</option><option value="카드">카드</option><option value="현금">현금</option><option value="기타">기타</option></select></td>
                     <td className="py-2.5 px-4"><input value={p.institution || ''} onChange={(e) => handleUpdatePaymentField(p.id, 'institution', e.target.value)} className="border rounded px-2 py-1 text-xs w-24" /></td>
