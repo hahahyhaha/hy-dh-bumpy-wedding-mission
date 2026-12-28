@@ -66,35 +66,54 @@ function hashText(str = '') {
 
 // 시기/카테고리별 서로 다른 색상을 위한 헬퍼 (고정 맵에 없을 때 사용)
 function getDistinctFallbackStyle(value = '', kind = 'timing') {
-  const palette =
-    kind === 'timing'
-      ? [
-          { bg: 'hsl(205, 85%, 90%)', fg: 'hsl(210, 75%, 26%)', border: 'hsl(205, 70%, 72%)' },
-          { bg: 'hsl(168, 72%, 88%)', fg: 'hsl(172, 78%, 22%)', border: 'hsl(168, 60%, 66%)' },
-          { bg: 'hsl(42, 92%, 88%)',  fg: 'hsl(32, 85%, 24%)',  border: 'hsl(40, 80%, 66%)' },
-          { bg: 'hsl(268, 82%, 90%)', fg: 'hsl(270, 68%, 28%)', border: 'hsl(268, 65%, 74%)' },
-          { bg: 'hsl(12, 88%, 90%)',  fg: 'hsl(10, 76%, 28%)',  border: 'hsl(12, 72%, 72%)' },
-          { bg: 'hsl(132, 62%, 88%)', fg: 'hsl(136, 68%, 22%)', border: 'hsl(132, 52%, 66%)' },
-          { bg: 'hsl(332, 84%, 90%)', fg: 'hsl(334, 74%, 27%)', border: 'hsl(332, 70%, 73%)' },
-          { bg: 'hsl(232, 78%, 90%)', fg: 'hsl(234, 66%, 28%)', border: 'hsl(232, 62%, 73%)' },
-          { bg: 'hsl(66, 74%, 87%)',  fg: 'hsl(68, 70%, 21%)',  border: 'hsl(66, 58%, 64%)' },
-          { bg: 'hsl(188, 76%, 88%)', fg: 'hsl(192, 76%, 22%)', border: 'hsl(188, 62%, 66%)' },
-          { bg: 'hsl(296, 74%, 90%)', fg: 'hsl(296, 62%, 27%)', border: 'hsl(296, 58%, 73%)' },
-          { bg: 'hsl(26, 88%, 89%)',  fg: 'hsl(24, 80%, 25%)',  border: 'hsl(26, 74%, 70%)' },
-        ]
-      : [
-          { bg: 'hsl(348, 86%, 88%)', fg: 'hsl(348, 76%, 25%)', border: 'hsl(348, 70%, 68%)' },
-          { bg: 'hsl(22, 90%, 87%)',  fg: 'hsl(20, 82%, 24%)',  border: 'hsl(22, 76%, 66%)' },
-          { bg: 'hsl(48, 92%, 86%)',  fg: 'hsl(42, 84%, 22%)',  border: 'hsl(48, 78%, 62%)' },
-          { bg: 'hsl(152, 68%, 86%)', fg: 'hsl(154, 72%, 21%)', border: 'hsl(152, 56%, 62%)' },
-          { bg: 'hsl(196, 84%, 87%)', fg: 'hsl(198, 78%, 23%)', border: 'hsl(196, 68%, 65%)' },
-          { bg: 'hsl(256, 80%, 88%)', fg: 'hsl(258, 68%, 26%)', border: 'hsl(256, 64%, 69%)' },
-          { bg: 'hsl(312, 78%, 88%)', fg: 'hsl(314, 68%, 25%)', border: 'hsl(312, 64%, 68%)' },
-          { bg: 'hsl(84, 68%, 86%)',  fg: 'hsl(86, 66%, 21%)',  border: 'hsl(84, 54%, 62%)' },
-        ];
+  const key = String(value || '').trim();
 
-  const idx = hashText(`${kind}:${value}`) % palette.length;
-  const picked = palette[idx];
+  // 자주 쓰이는 값은 미리 서로 다른 색으로 고정(해시 충돌 방지)
+  const pinnedTiming = {
+    '5월(5개월 전)': { bg: 'hsl(208, 86%, 89%)', fg: 'hsl(212, 78%, 25%)', border: 'hsl(208, 70%, 68%)' },
+    '6월(4개월 전)': { bg: 'hsl(272, 82%, 90%)', fg: 'hsl(274, 68%, 27%)', border: 'hsl(272, 64%, 72%)' },
+    '7월(3개월 전)': { bg: 'hsl(34, 92%, 88%)',  fg: 'hsl(28, 84%, 24%)',  border: 'hsl(32, 76%, 66%)' },
+  };
+
+  const pinnedCategory = {
+    '촬영·스냅·영상':      { bg: 'hsl(346, 86%, 89%)', fg: 'hsl(348, 76%, 26%)', border: 'hsl(346, 70%, 69%)' },
+    '본식 기획·진행':      { bg: 'hsl(192, 84%, 87%)', fg: 'hsl(196, 80%, 22%)', border: 'hsl(192, 66%, 64%)' },
+    '하객/청첩장/교통':    { bg: 'hsl(48, 92%, 86%)',  fg: 'hsl(40, 84%, 22%)',  border: 'hsl(46, 78%, 62%)' },
+  };
+
+  const pinned = kind === 'timing' ? pinnedTiming[key] : pinnedCategory[key];
+  if (pinned) {
+    return {
+      backgroundColor: pinned.bg,
+      color: pinned.fg,
+      borderColor: pinned.border,
+    };
+  }
+
+  // 그 외 새 항목은 16색 팔레트에서 해시를 한 번 더 섞어 분산
+  const palette = [
+    { bg: 'hsl(208, 88%, 89%)', fg: 'hsl(212, 78%, 25%)', border: 'hsl(208, 72%, 68%)' },
+    { bg: 'hsl(158, 72%, 86%)', fg: 'hsl(160, 78%, 21%)', border: 'hsl(158, 58%, 62%)' },
+    { bg: 'hsl(42, 95%, 86%)',  fg: 'hsl(34, 88%, 23%)',  border: 'hsl(40, 82%, 62%)' },
+    { bg: 'hsl(268, 84%, 90%)', fg: 'hsl(270, 70%, 27%)', border: 'hsl(268, 66%, 72%)' },
+    { bg: 'hsl(16, 92%, 88%)',  fg: 'hsl(14, 82%, 25%)',  border: 'hsl(16, 76%, 66%)' },
+    { bg: 'hsl(188, 82%, 87%)', fg: 'hsl(192, 82%, 22%)', border: 'hsl(188, 66%, 64%)' },
+    { bg: 'hsl(334, 86%, 89%)', fg: 'hsl(336, 76%, 26%)', border: 'hsl(334, 72%, 70%)' },
+    { bg: 'hsl(84, 72%, 86%)',  fg: 'hsl(86, 70%, 21%)',  border: 'hsl(84, 56%, 60%)' },
+    { bg: 'hsl(236, 82%, 90%)', fg: 'hsl(238, 68%, 27%)', border: 'hsl(236, 64%, 72%)' },
+    { bg: 'hsl(28, 92%, 87%)',  fg: 'hsl(24, 84%, 24%)',  border: 'hsl(28, 78%, 65%)' },
+    { bg: 'hsl(172, 74%, 87%)', fg: 'hsl(174, 76%, 21%)', border: 'hsl(172, 60%, 63%)' },
+    { bg: 'hsl(300, 76%, 89%)', fg: 'hsl(302, 64%, 26%)', border: 'hsl(300, 60%, 71%)' },
+    { bg: 'hsl(54, 92%, 85%)',  fg: 'hsl(46, 85%, 22%)',  border: 'hsl(52, 78%, 60%)' },
+    { bg: 'hsl(198, 86%, 88%)', fg: 'hsl(202, 80%, 24%)', border: 'hsl(198, 70%, 66%)' },
+    { bg: 'hsl(352, 86%, 89%)', fg: 'hsl(354, 76%, 26%)', border: 'hsl(352, 72%, 70%)' },
+    { bg: 'hsl(126, 64%, 87%)', fg: 'hsl(128, 68%, 21%)', border: 'hsl(126, 52%, 63%)' },
+  ];
+
+  const offset = kind === 'timing' ? 0 : 7;
+  const rawHash = hashText(`${kind}:${key}`);
+  const mixed = ((rawHash ^ (rawHash >>> 13)) * 2654435761) >>> 0;
+  const picked = palette[(mixed + offset) % palette.length];
 
   return {
     backgroundColor: picked.bg,
