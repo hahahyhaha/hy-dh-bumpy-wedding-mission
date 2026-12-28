@@ -56,7 +56,35 @@ function getTimingRank(timing) {
   const m = timing.match(/(\d{1,2})월/);
   return m ? (parseInt(m[1], 10) === 12 ? 1 : parseInt(m[1], 10) + 1) : 500;
 }
+function hashText(str = '') {
+  let hash = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
 
+// 시기/카테고리별 서로 다른 색상을 위한 HSL 헬퍼 (고정 맵에 없을 때 사용)
+function getDistinctFallbackStyle(value = '', kind = 'timing') {
+  const hash = hashText(`${kind}:${value}`);
+  // 시기: 쿨~미드톤 중심, 카테고리: 웜~비비드톤 중심으로 시작점 분리
+  const baseHue = kind === 'timing' ? 195 : 340;
+  // 황금각(137.508°)을 곱해 연속으로 추가해도 색상이 몰리지 않게 분산
+  const hue = (baseHue + Math.round((hash % 360) * 0.618 + (hash % 17) * 21)) % 360;
+
+  if (kind === 'timing') {
+    return {
+      backgroundColor: `hsl(${hue}, 82%, 93%)`,
+      color: `hsl(${hue}, 68%, 24%)`,
+      borderColor: `hsl(${hue}, 65%, 78%)`,
+    };
+  }
+  return {
+    backgroundColor: `hsl(${hue}, 88%, 88%)`,
+    color: `hsl(${hue}, 72%, 22%)`,
+    borderColor: `hsl(${hue}, 68%, 72%)`,
+  };
+}
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState(null);
@@ -618,8 +646,38 @@ export default function App() {
                       return (
                         <tr key={item.id} className={item.done ? 'bg-stone-50/70 text-stone-400' : 'hover:bg-rose-50/30'}>
                           <td className="py-3 px-4 text-center"><button type="button" onClick={() => handleToggleTask(item.id)} className="text-rose-600">{item.done ? <CheckSquare className="w-5 h-5" /> : <Square className="w-5 h-5 text-stone-400" />}</button></td>
-                          <td className="py-3 px-4 whitespace-nowrap">{isEditing ? <input value={editingTaskDraft.timing} onChange={(e) => setEditingTaskDraft({ ...editingTaskDraft, timing: e.target.value })} className="w-32 border rounded px-2 py-1 text-xs text-stone-900" /> : <span className="px-2.5 py-1 rounded-lg text-xs bg-stone-100 text-stone-700">{item.timing}</span>}</td>
-                          <td className="py-3 px-4 whitespace-nowrap">{isEditing ? <input value={editingTaskDraft.category} onChange={(e) => setEditingTaskDraft({ ...editingTaskDraft, category: e.target.value })} className="w-36 border rounded px-2 py-1 text-xs text-stone-900" /> : <span className="px-2.5 py-1 rounded-lg text-xs bg-rose-50 text-rose-700">{item.category}</span>}</td>
+                          <td className="py-3 px-4 whitespace-nowrap">
+  {isEditing ? (
+    <input value={editingTaskDraft.timing} onChange={(e) => setEditingTaskDraft({ ...editingTaskDraft, timing: e.target.value })} className="w-32 border rounded px-2 py-1 text-xs text-stone-900" />
+  ) : (() => {
+    const timingMap = typeof TIMING_BADGE_STYLES !== 'undefined' ? TIMING_BADGE_STYLES : null;
+    const hasCustomTiming = Boolean(timingMap && timingMap[item.timing]);
+    return (
+      <span
+        style={hasCustomTiming ? undefined : getDistinctFallbackStyle(item.timing, 'timing')}
+        className={`inline-flex px-2.5 py-1 rounded-lg text-xs font-medium border ${hasCustomTiming ? timingMap[item.timing] : ''}`}
+      >
+        {item.timing}
+      </span>
+    );
+  })()}
+</td>
+                          <td className="py-3 px-4 whitespace-nowrap">
+  {isEditing ? (
+    <input value={editingTaskDraft.category} onChange={(e) => setEditingTaskDraft({ ...editingTaskDraft, category: e.target.value })} className="w-36 border rounded px-2 py-1 text-xs text-stone-900" />
+  ) : (() => {
+    const categoryMap = typeof CATEGORY_BADGE_STYLES !== 'undefined' ? CATEGORY_BADGE_STYLES : null;
+    const hasCustomCategory = Boolean(categoryMap && categoryMap[item.category]);
+    return (
+      <span
+        style={hasCustomCategory ? undefined : getDistinctFallbackStyle(item.category, 'category')}
+        className={`inline-flex px-2.5 py-1 rounded-lg text-xs font-medium border ${hasCustomCategory ? categoryMap[item.category] : ''}`}
+      >
+        {item.category}
+      </span>
+    );
+  })()}
+</td>
                           <td className={`py-3 px-4 font-medium ${item.done ? 'line-through text-stone-400' : 'text-stone-900'}`}>{isEditing ? <input value={editingTaskDraft.task} onChange={(e) => setEditingTaskDraft({ ...editingTaskDraft, task: e.target.value })} className="w-full border rounded px-2 py-1 text-sm text-stone-900" /> : item.task}</td>
                           <td className="py-3 px-4 text-xs text-stone-500">{isEditing ? <input value={editingTaskDraft.note} onChange={(e) => setEditingTaskDraft({ ...editingTaskDraft, note: e.target.value })} className="w-full border rounded px-2 py-1 text-xs text-stone-900" /> : item.note || '-'}</td>
                           <td className="py-3 px-3 text-center whitespace-nowrap">
