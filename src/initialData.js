@@ -69,8 +69,8 @@ export const INITIAL_TASKS = [
 
   // 8월
   { id: 't-52', done: false, timing: '8월(2개월 전)', category: '하객/청첩장/교통', task: '청첩장 모임', note: '' },
-  { id: 't-53', done: false, timing: '8월(2개월 전)', category: '가족 의상', task: '혼주 옷 가봉 및 피팅', note: '' },
-  { id: 't-54', done: false, timing: '8월(2개월 전)', category: '가족 의상', task: '형제, 자매 옷 피팅', note: '' },
+  { id: 't-53', done: false, timing: '8월(2개월 전)', category: '가족 의상 및 스타일링', task: '혼주 옷 가봉 및 피팅', note: '' },
+  { id: 't-54', done: false, timing: '8월(2개월 전)', category: '가족 의상 및 스타일링', task: '형제, 자매 옷 피팅', note: '' },
   { id: 't-55', done: false, timing: '8월(2개월 전)', category: '기본 준비', task: '예식장·업체 계약서 재점검', note: '보증인원·식대·취소위약금·특약 확인' },
 
   // 9월
