@@ -152,9 +152,9 @@ function getDistinctFallbackStyle(value = '', kind = 'timing') {
 
 const PAYMENT_TYPES = [
   '대관',
-  '식장 디렉팅'
+  '식장 디렉팅',
   '식대',
-  '스드메(희윤,도형)',
+  '스드메(희윤·도형)',
   '예물',
   '부대비용',
   '신혼여행',
