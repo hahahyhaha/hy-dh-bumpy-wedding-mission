@@ -47,7 +47,7 @@ const TIMING_ORDER_MAP = {
   '7월(3개월 전)': 8,
   '8월(2개월 전)': 9,
   '9월(1개월 전)': 10,
-  '10월(D-Day)': 11,
+  '10월(♥)': 11,
 };
 
 function getTimingRank(timing) {
