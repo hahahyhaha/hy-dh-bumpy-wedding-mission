@@ -68,40 +68,51 @@ function hashText(str = '') {
 function getDistinctFallbackStyle(value = '', kind = 'timing') {
   const key = String(value || '').trim();
 
+  // 1) 시기(timing): 월/순서 기준으로 색을 듬성듬성 고정 배정 (블루 몰림 방지)
   if (kind === 'timing') {
-    const pinnedTiming = {
-      '5월(5개월 전)': { bg: 'hsl(208, 86%, 89%)', fg: 'hsl(212, 78%, 25%)', border: 'hsl(208, 70%, 68%)' },
-      '6월(4개월 전)': { bg: 'hsl(272, 82%, 90%)', fg: 'hsl(274, 68%, 27%)', border: 'hsl(272, 64%, 72%)' },
-      '7월(3개월 전)': { bg: 'hsl(34, 92%, 88%)',  fg: 'hsl(28, 84%, 24%)',  border: 'hsl(32, 76%, 66%)' },
+    const timingByMonth = {
+      12: { bg: 'hsl(220, 82%, 89%)', fg: 'hsl(222, 72%, 26%)', border: 'hsl(220, 65%, 70%)' }, // 네이비/블루
+      1:  { bg: 'hsl(272, 82%, 90%)', fg: 'hsl(274, 68%, 27%)', border: 'hsl(272, 64%, 72%)' }, // 보라
+      2:  { bg: 'hsl(168, 74%, 87%)', fg: 'hsl(170, 78%, 21%)', border: 'hsl(168, 60%, 62%)' }, // 청록
+      3:  { bg: 'hsl(36, 94%, 87%)',  fg: 'hsl(28, 86%, 23%)',  border: 'hsl(34, 78%, 64%)' },  // 주황
+      4:  { bg: 'hsl(334, 86%, 89%)', fg: 'hsl(336, 76%, 26%)', border: 'hsl(334, 72%, 70%)' }, // 로즈핑크
+      5:  { bg: 'hsl(142, 66%, 86%)', fg: 'hsl(144, 72%, 21%)', border: 'hsl(142, 54%, 60%)' }, // 그린
+      6:  { bg: 'hsl(204, 88%, 89%)', fg: 'hsl(208, 78%, 25%)', border: 'hsl(204, 72%, 68%)' }, // 하늘
+      7:  { bg: 'hsl(24, 92%, 88%)',  fg: 'hsl(20, 84%, 24%)',  border: 'hsl(22, 76%, 66%)' },  // 코랄오렌지
+      8:  { bg: 'hsl(296, 76%, 89%)', fg: 'hsl(298, 64%, 26%)', border: 'hsl(296, 60%, 71%)' }, // 퍼플
+      9:  { bg: 'hsl(52, 94%, 85%)',  fg: 'hsl(44, 86%, 21%)',  border: 'hsl(50, 78%, 60%)' },  // 머스타드
+      10: { bg: 'hsl(186, 80%, 87%)', fg: 'hsl(190, 80%, 22%)', border: 'hsl(186, 64%, 63%)' }, // 시안
+      11: { bg: 'hsl(352, 86%, 89%)', fg: 'hsl(354, 76%, 26%)', border: 'hsl(352, 72%, 70%)' }, // 크림슨
     };
-    if (pinnedTiming[key]) {
-      const p = pinnedTiming[key];
+
+    if (key === '사전 완료') {
+      const p = { bg: 'hsl(210, 18%, 90%)', fg: 'hsl(215, 16%, 30%)', border: 'hsl(210, 14%, 72%)' };
       return { backgroundColor: p.bg, color: p.fg, borderColor: p.border };
     }
-    const timingPalette = [
-      { bg: 'hsl(208, 88%, 89%)', fg: 'hsl(212, 78%, 25%)', border: 'hsl(208, 72%, 68%)' },
-      { bg: 'hsl(158, 72%, 86%)', fg: 'hsl(160, 78%, 21%)', border: 'hsl(158, 58%, 62%)' },
-      { bg: 'hsl(42, 95%, 86%)',  fg: 'hsl(34, 88%, 23%)',  border: 'hsl(40, 82%, 62%)' },
-      { bg: 'hsl(268, 84%, 90%)', fg: 'hsl(270, 70%, 27%)', border: 'hsl(268, 66%, 72%)' },
-      { bg: 'hsl(16, 92%, 88%)',  fg: 'hsl(14, 82%, 25%)',  border: 'hsl(16, 76%, 66%)' },
-      { bg: 'hsl(188, 82%, 87%)', fg: 'hsl(192, 82%, 22%)', border: 'hsl(188, 66%, 64%)' },
+
+    const m = key.match(/(\d{1,2})\s*월/);
+    if (m) {
+      const month = parseInt(m[1], 10);
+      if (timingByMonth[month]) {
+        const p = timingByMonth[month];
+        return { backgroundColor: p.bg, color: p.fg, borderColor: p.border };
+      }
+    }
+
+    // 월 표기가 없는 커스텀 시기는 해시로 분산
+    const timingFallback = [
+      { bg: 'hsl(220, 82%, 89%)', fg: 'hsl(222, 72%, 26%)', border: 'hsl(220, 65%, 70%)' },
+      { bg: 'hsl(272, 82%, 90%)', fg: 'hsl(274, 68%, 27%)', border: 'hsl(272, 64%, 72%)' },
+      { bg: 'hsl(168, 74%, 87%)', fg: 'hsl(170, 78%, 21%)', border: 'hsl(168, 60%, 62%)' },
+      { bg: 'hsl(36, 94%, 87%)',  fg: 'hsl(28, 86%, 23%)',  border: 'hsl(34, 78%, 64%)' },
       { bg: 'hsl(334, 86%, 89%)', fg: 'hsl(336, 76%, 26%)', border: 'hsl(334, 72%, 70%)' },
-      { bg: 'hsl(84, 72%, 86%)',  fg: 'hsl(86, 70%, 21%)',  border: 'hsl(84, 56%, 60%)' },
-      { bg: 'hsl(236, 82%, 90%)', fg: 'hsl(238, 68%, 27%)', border: 'hsl(236, 64%, 72%)' },
-      { bg: 'hsl(28, 92%, 87%)',  fg: 'hsl(24, 84%, 24%)',  border: 'hsl(28, 78%, 65%)' },
-      { bg: 'hsl(172, 74%, 87%)', fg: 'hsl(174, 76%, 21%)', border: 'hsl(172, 60%, 63%)' },
-      { bg: 'hsl(300, 76%, 89%)', fg: 'hsl(302, 64%, 26%)', border: 'hsl(300, 60%, 71%)' },
-      { bg: 'hsl(54, 92%, 85%)',  fg: 'hsl(46, 85%, 22%)',  border: 'hsl(52, 78%, 60%)' },
-      { bg: 'hsl(198, 86%, 88%)', fg: 'hsl(202, 80%, 24%)', border: 'hsl(198, 70%, 66%)' },
-      { bg: 'hsl(352, 86%, 89%)', fg: 'hsl(354, 76%, 26%)', border: 'hsl(352, 72%, 70%)' },
-      { bg: 'hsl(126, 64%, 87%)', fg: 'hsl(128, 68%, 21%)', border: 'hsl(126, 52%, 63%)' },
+      { bg: 'hsl(142, 66%, 86%)', fg: 'hsl(144, 72%, 21%)', border: 'hsl(142, 54%, 60%)' },
     ];
-    const rawHash = hashText(`timing:${key}`);
-    const mixed = ((rawHash ^ (rawHash >>> 13)) * 2654435761) >>> 0;
-    const picked = timingPalette[mixed % timingPalette.length];
-    return { backgroundColor: picked.bg, color: picked.fg, borderColor: picked.border };
+    const p = timingFallback[hashText(`timing:${key}`) % timingFallback.length];
+    return { backgroundColor: p.bg, color: p.fg, borderColor: p.border };
   }
 
+  // 2) 카테고리(category): 고정 맵 + 넓은 색조 팔레트(해시 충돌 줄이기 위해 32비트 믹싱)
   const pinnedCategory = {
     '기본 준비':                  { bg: 'hsl(214, 90%, 88%)', fg: 'hsl(216, 82%, 24%)', border: 'hsl(214, 74%, 66%)' }, // 파랑
     '예물':                       { bg: 'hsl(26, 94%, 87%)',  fg: 'hsl(22, 86%, 23%)',  border: 'hsl(24, 78%, 64%)' },  // 주황
@@ -112,6 +123,7 @@ function getDistinctFallbackStyle(value = '', kind = 'timing') {
     '본식 기획·진행':             { bg: 'hsl(196, 88%, 86%)', fg: 'hsl(200, 82%, 22%)', border: 'hsl(196, 72%, 62%)' }, // 하늘
     '하객/청첩장/교통':           { bg: 'hsl(152, 74%, 85%)', fg: 'hsl(154, 80%, 20%)', border: 'hsl(152, 60%, 58%)' }, // 에메랄드
   };
+
   if (pinnedCategory[key]) {
     const p = pinnedCategory[key];
     return { backgroundColor: p.bg, color: p.fg, borderColor: p.border };
@@ -132,13 +144,12 @@ function getDistinctFallbackStyle(value = '', kind = 'timing') {
     { bg: 'hsl(88, 74%, 85%)',  fg: 'hsl(90, 70%, 20%)',  border: 'hsl(88, 58%, 59%)' },
   ];
 
-  let sum = 0;
-  for (let i = 0; i < key.length; i += 1) {
-    sum = (sum + key.charCodeAt(i) * (i + 3)) >>> 0;
-  }
-  const idx = (hashText(`category:${key}`) ^ sum) % categoryPalette.length;
-  const picked = categoryPalette[idx];
-  return { backgroundColor: picked.bg, color: picked.fg, borderColor: picked.border };
+  let h = hashText(`category:${key}`);
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x7feb352d) >>> 0;
+  h ^= h >>> 15;
+  const p = categoryPalette[h % categoryPalette.length];
+  return { backgroundColor: p.bg, color: p.fg, borderColor: p.border };
 }
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
