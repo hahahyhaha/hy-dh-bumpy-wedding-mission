@@ -64,25 +64,42 @@ function hashText(str = '') {
   return hash;
 }
 
-// 시기/카테고리별 서로 다른 색상을 위한 HSL 헬퍼 (고정 맵에 없을 때 사용)
+// 시기/카테고리별 서로 다른 색상을 위한 헬퍼 (고정 맵에 없을 때 사용)
 function getDistinctFallbackStyle(value = '', kind = 'timing') {
-  const hash = hashText(`${kind}:${value}`);
-  // 시기: 쿨~미드톤 중심, 카테고리: 웜~비비드톤 중심으로 시작점 분리
-  const baseHue = kind === 'timing' ? 195 : 340;
-  // 황금각(137.508°)을 곱해 연속으로 추가해도 색상이 몰리지 않게 분산
-  const hue = (baseHue + Math.round((hash % 360) * 0.618 + (hash % 17) * 21)) % 360;
+  const palette =
+    kind === 'timing'
+      ? [
+          { bg: 'hsl(205, 85%, 90%)', fg: 'hsl(210, 75%, 26%)', border: 'hsl(205, 70%, 72%)' }, // 하늘/파랑
+          { bg: 'hsl(168, 72%, 88%)', fg: 'hsl(172, 78%, 22%)', border: 'hsl(168, 60%, 66%)' }, // 민트/청록
+          { bg: 'hsl(42, 92%, 88%)',  fg: 'hsl(32, 85%, 24%)',  border: 'hsl(40, 80%, 66%)' },  // 머스타드/앰버
+          { bg: 'hsl(268, 82%, 90%)', fg: 'hsl(270, 68%, 28%)', border: 'hsl(268, 65%, 74%)' }, // 바이올렛
+          { bg: 'hsl(12, 88%, 90%)',  fg: 'hsl(10, 76%, 28%)',  border: 'hsl(12, 72%, 72%)' },  // 코랄
+          { bg: 'hsl(132, 62%, 88%)', fg: 'hsl(136, 68%, 22%)', border: 'hsl(132, 52%, 66%)' }, // 세이지/그린
+          { bg: 'hsl(332, 84%, 90%)', fg: 'hsl(334, 74%, 27%)', border: 'hsl(332, 70%, 73%)' }, // 로즈핑크
+          { bg: 'hsl(232, 78%, 90%)', fg: 'hsl(234, 66%, 28%)', border: 'hsl(232, 62%, 73%)' }, // 인디고
+          { bg: 'hsl(66, 74%, 87%)',  fg: 'hsl(68, 70%, 21%)',  border: 'hsl(66, 58%, 64%)' },  // 라임
+          { bg: 'hsl(188, 76%, 88%)', fg: 'hsl(192, 76%, 22%)', border: 'hsl(188, 62%, 66%)' }, // 시안
+          { bg: 'hsl(296, 74%, 90%)', fg: 'hsl(296, 62%, 27%)', border: 'hsl(296, 58%, 73%)' }, // 라일락/퍼플
+          { bg: 'hsl(26, 88%, 89%)',  fg: 'hsl(24, 80%, 25%)',  border: 'hsl(26, 74%, 70%)' },  // 오렌지
+        ]
+      : [
+          { bg: 'hsl(348, 86%, 88%)', fg: 'hsl(348, 76%, 25%)', border: 'hsl(348, 70%, 68%)' },
+          { bg: 'hsl(22, 90%, 87%)',  fg: 'hsl(20, 82%, 24%)',  border: 'hsl(22, 76%, 66%)' },
+          { bg: 'hsl(48, 92%, 86%)',  fg: 'hsl(42, 84%, 22%)',  border: 'hsl(48, 78%, 62%)' },
+          { bg: 'hsl(152, 68%, 86%)', fg: 'hsl(154, 72%, 21%)', border: 'hsl(152, 56%, 62%)' },
+          { bg: 'hsl(196, 84%, 87%)', fg: 'hsl(198, 78%, 23%)', border: 'hsl(196, 68%, 65%)' },
+          { bg: 'hsl(256, 80%, 88%)', fg: 'hsl(258, 68%, 26%)', border: 'hsl(256, 64%, 69%)' },
+          { bg: 'hsl(312, 78%, 88%)', fg: 'hsl(314, 68%, 25%)', border: 'hsl(312, 64%, 68%)' },
+          { bg: 'hsl(84, 68%, 86%)',  fg: 'hsl(86, 66%, 21%)',  border: 'hsl(84, 54%, 62%)' },
+        ];
 
-  if (kind === 'timing') {
-    return {
-      backgroundColor: `hsl(${hue}, 82%, 93%)`,
-      color: `hsl(${hue}, 68%, 24%)`,
-      borderColor: `hsl(${hue}, 65%, 78%)`,
-    };
-  }
+  const idx = hashText(`${kind}:${value}`) % palette.length;
+  const picked = palette[idx];
+
   return {
-    backgroundColor: `hsl(${hue}, 88%, 88%)`,
-    color: `hsl(${hue}, 72%, 22%)`,
-    borderColor: `hsl(${hue}, 68%, 72%)`,
+    backgroundColor: picked.bg,
+    color: picked.fg,
+    borderColor: picked.border,
   };
 }
 export default function App() {
