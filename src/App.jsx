@@ -210,6 +210,7 @@ export default function App() {
     institution: '',
     memo: '',
   });
+  const [customPaymentType, setCustomPaymentType] = useState('');
   const [newContact, setNewContact] = useState({
     role: '',
     name: '',
@@ -799,17 +800,44 @@ export default function App() {
 
             <form onSubmit={handleAddPayment} className="bg-white border rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
               <input type="date" value={newPayment.date} onChange={(e) => setNewPayment({ ...newPayment, date: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
-              <select
-  value={newPayment.type}
-  onChange={(e) => setNewPayment({ ...newPayment, type: e.target.value })}
-  className="border rounded-xl px-3 py-2 text-sm bg-white"
->
-  {PAYMENT_TYPES.map((t) => (
-    <option key={t} value={t}>
-      {t}
-    </option>
-  ))}
-</select>
+              <div className="flex flex-wrap items-center gap-2">
+  <select
+    value={PAYMENT_TYPES.includes(newPayment.type) ? newPayment.type : '__CUSTOM__'}
+    onChange={(e) => {
+      const val = e.target.value;
+      if (val === '__CUSTOM__') {
+        const nextCustom = PAYMENT_TYPES.includes(newPayment.type) ? '' : newPayment.type;
+        setCustomPaymentType(nextCustom);
+        setNewPayment({ ...newPayment, type: nextCustom });
+      } else {
+        setCustomPaymentType('');
+        setNewPayment({ ...newPayment, type: val });
+      }
+    }}
+    className="border rounded-xl px-3 py-2 text-sm bg-white"
+  >
+    {PAYMENT_TYPES.map((t) => (
+      <option key={t} value={t}>
+        {t}
+      </option>
+    ))}
+    <option value="__CUSTOM__">직접 입력</option>
+  </select>
+
+  {!PAYMENT_TYPES.includes(newPayment.type) && (
+    <input
+      type="text"
+      value={customPaymentType || newPayment.type}
+      onChange={(e) => {
+        const val = e.target.value;
+        setCustomPaymentType(val);
+        setNewPayment({ ...newPayment, type: val });
+      }}
+      placeholder="카테고리 직접 입력"
+      className="border rounded-xl px-3 py-2 text-sm bg-white w-40"
+    />
+  )}
+</div>
               <input value={newPayment.vendor} onChange={(e) => setNewPayment({ ...newPayment, vendor: e.target.value })} placeholder="업체명" className="border rounded-xl px-3 py-2 text-sm" />
               <input type="number" value={newPayment.amount} onChange={(e) => setNewPayment({ ...newPayment, amount: e.target.value })} placeholder="금액" className="border rounded-xl px-3 py-2 text-sm" />
               <select value={newPayment.method} onChange={(e) => setNewPayment({ ...newPayment, method: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white"><option value="계좌이체">계좌이체</option><option value="카드">카드</option><option value="현금">현금</option><option value="기타">기타</option></select>
