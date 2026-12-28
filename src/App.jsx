@@ -149,6 +149,19 @@ function getDistinctFallbackStyle(value = '', kind = 'timing') {
   const idx = (h >>> 0) % categoryPalette.length;
   return toStyleObj(categoryPalette[idx]);
 }
+
+const PAYMENT_TYPES = [
+  '계약금',
+  '중도금',
+  '잔금',
+  '예약금',
+  '가계약금',
+  '식대·대관',
+  '스드메',
+  '부대비용',
+  '기타',
+];
+
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState(null);
@@ -786,7 +799,17 @@ export default function App() {
 
             <form onSubmit={handleAddPayment} className="bg-white border rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
               <input type="date" value={newPayment.date} onChange={(e) => setNewPayment({ ...newPayment, date: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
-              <select value={newPayment.type} onChange={(e) => setNewPayment({ ...newPayment, type: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white"><option value="계약금">계약금</option><option value="중도금">중도금</option><option value="잔금">잔금</option></select>
+              <select
+  value={newPayment.type}
+  onChange={(e) => setNewPayment({ ...newPayment, type: e.target.value })}
+  className="border rounded-xl px-3 py-2 text-sm bg-white"
+>
+  {PAYMENT_TYPES.map((t) => (
+    <option key={t} value={t}>
+      {t}
+    </option>
+  ))}
+</select>
               <input value={newPayment.vendor} onChange={(e) => setNewPayment({ ...newPayment, vendor: e.target.value })} placeholder="업체명" className="border rounded-xl px-3 py-2 text-sm" />
               <input type="number" value={newPayment.amount} onChange={(e) => setNewPayment({ ...newPayment, amount: e.target.value })} placeholder="금액" className="border rounded-xl px-3 py-2 text-sm" />
               <select value={newPayment.method} onChange={(e) => setNewPayment({ ...newPayment, method: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white"><option value="계좌이체">계좌이체</option><option value="카드">카드</option><option value="현금">현금</option><option value="기타">기타</option></select>
