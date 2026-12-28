@@ -154,7 +154,7 @@ const PAYMENT_TYPES = [
   '대관',
   '식장 디렉팅'
   '식대',
-  '스드메(희윤ㅊ도형)',
+  '스드메(희윤·도형)',
   '예물',
   '부대비용',
   '신혼여행',
@@ -202,7 +202,7 @@ export default function App() {
   const [copiedExcel, setCopiedExcel] = useState(false);
   const [newPayment, setNewPayment] = useState({
     date: '2027-08-15',
-    type: '중도금',
+    type: '대관', // 또는 PAYMENT_TYPES[0]
     vendor: '',
     amount: '',
     method: '계좌이체',
@@ -233,7 +233,7 @@ export default function App() {
   const [editingPaymentId, setEditingPaymentId] = useState(null);
   const [editingPaymentDraft, setEditingPaymentDraft] = useState({
     date: '',
-    type: '계약금',
+    type: '대관', // 또는 PAYMENT_TYPES[0]
     vendor: '',
     amount: '',
     method: '계좌이체',
